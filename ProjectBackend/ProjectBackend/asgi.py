@@ -1,5 +1,5 @@
 """
-ASGI config for registraion_module project.
+ASGI config for ProjectBackend project.
 
 It exposes the ASGI callable as a module-level variable named ``application``.
 
@@ -11,6 +11,6 @@ import os
 
 from django.core.asgi import get_asgi_application
 
-os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'registraion_module.settings')
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'ProjectBackend.settings')
 
 application = get_asgi_application()
