@@ -40,9 +40,27 @@ INSTALLED_APPS = [
     
     
     'rest_framework',
+    'rest_framework_simplejwt',
+    'corsheaders',
     'registration',
 
 ]
+
+
+REST_FRAMEWORK = {
+    'DEFAULT_AUTHENTICATION_CLASSES': [
+        'rest_framework_simplejwt.authentication.JWTAuthentication',
+    ],
+}
+
+
+# JWT settings (optional, customize as needed)
+from datetime import timedelta
+SIMPLE_JWT = {
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),
+}
+
 
 
 AUTH_USER_MODEL = 'registration.User'
@@ -56,6 +74,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    
+    'corsheaders.middleware.CorsMiddleware',
 ]
 
 ROOT_URLCONF = 'journify_backend.urls'
@@ -92,6 +112,14 @@ DATABASES = {
         'PORT': '5432',
     }
 }
+
+
+# Configure allowed origins
+# CORS_ALLOWED_ORIGINS = [
+#     "http://localhost:5173",
+# ]
+CORS_ALLOW_ALL_ORIGINS = True
+
 
 
 # Password validation
