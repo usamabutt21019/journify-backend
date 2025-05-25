@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'django_rest_passwordreset',
     'registration',
+    'dashboard',
 
 ]
 
@@ -65,15 +66,16 @@ SIMPLE_JWT = {
 
 
 # For development (prints email to console)
-EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 # For production (use SMTP)
-# EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-# EMAIL_HOST = 'smtp.gmail.com'
-# EMAIL_PORT = 587
-# EMAIL_USE_TLS = True
-# EMAIL_HOST_USER = 'your_email@gmail.com'
-# EMAIL_HOST_PASSWORD = 'your_app_password'
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_HOST_USER = 'zijaz1055@gmail.com'  # Your Gmail address
+EMAIL_HOST_PASSWORD = 'sglybuitcjckfscz'  # NOT your regular Gmail password!
+
 
 
 
