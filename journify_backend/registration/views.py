@@ -2,11 +2,12 @@
 from rest_framework import generics
 from .serializers import UserSerializer
 from .models import User
+from rest_framework.permissions import AllowAny
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
-    
+    permission_classes = [AllowAny]
     
     
 # Login view
@@ -17,6 +18,7 @@ from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
 
 class LoginView(APIView):
+    permission_classes = [AllowAny]
     def post(self, request):
         username = request.data.get('username')
         password = request.data.get('password')
@@ -52,6 +54,7 @@ token_generator = PasswordResetTokenGenerator()
 
 class ForgotPasswordView(APIView):
     def post(self, request):
+        permission_classes = [AllowAny]
         email = request.data.get('email')
         
         try:
@@ -78,6 +81,7 @@ class ForgotPasswordView(APIView):
                        status=status.HTTP_200_OK)
 
 class ResetPasswordView(APIView):
+    permission_classes = [AllowAny]
     def post(self, request, uidb64, token):
         password = request.data.get('password')
         

@@ -10,7 +10,7 @@ class DiaryEntry(models.Model):
     title = models.CharField(max_length=255)
     content = models.TextField()
     date = models.DateField()
-    result = JSONField(default=dict)  # e.g., {"sentiment": "positive", "score": 0.85}
+    result = models.JSONField(null=True, blank=True, default=None, editable=False)
 
     def __str__(self):
         return f"{self.title} by {self.user} on {self.date}"
