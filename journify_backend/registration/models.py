@@ -6,8 +6,16 @@ from django.db import models
 from django.contrib.auth.models import AbstractUser,User
 
 class User(AbstractUser):
+    ACCOUNT_TYPE_CHOICES = (
+        ('free', 'Free'),
+        ('premium', 'Premium'),
+    )
     email = models.EmailField(unique=True)  # Ensure email is unique
-
+    account_type = models.CharField(
+        max_length=10,
+        choices=ACCOUNT_TYPE_CHOICES,
+        default='free'
+    )
     def __str__(self):
         return self.username
     

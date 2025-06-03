@@ -11,6 +11,7 @@ class DiaryEntry(models.Model):
     content = models.TextField()
     date = models.DateField()
     result = models.JSONField(null=True, blank=True, default=None, editable=False)
+    recommendation = models.JSONField(null=True, blank=True, default=None, editable=False)
 
     def __str__(self):
         return f"{self.title} by {self.user} on {self.date}"
