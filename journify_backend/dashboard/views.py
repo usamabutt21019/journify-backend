@@ -5,21 +5,34 @@ from rest_framework.permissions import IsAuthenticated
 from .models import DiaryEntry
 from .serializers import DiaryEntrySerializer
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from mental_health_model.model import load_model, predict, tokenizer  # Adjust if needed
+
+LABELS = [
+    "admiration", "amusement", "anger", "annoyance", "approval", "caring",
+    "confusion", "curiosity", "desire", "disappointment", "disapproval",
+    "disgust", "embarrassment", "excitement", "fear", "gratitude", "grief",
+    "joy", "love", "nervousness", "optimism", "pride", "realization",
+    "relief", "remorse", "sadness", "surprise", "neutral"
+]
+
+model = load_model("mental_health_model/mental_health_model.pt")
+
 class DiaryEntryViewSet(viewsets.ModelViewSet):
     serializer_class = DiaryEntrySerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        # Only return entries belonging to the authenticated user
         return DiaryEntry.objects.filter(user=self.request.user).order_by('-date')
 
     def perform_create(self, serializer):
-        # Automatically assign the current user to the diary entry
-        serializer.save(user=self.request.user)
+        title = serializer.validated_data.get('title', '')
+        content = serializer.validated_data.get('content', '')
+        text = f"{title} {content}".strip()
 
-# view to return user info
+        prediction_result = predict(text, model, tokenizer, LABELS)
+        serializer.save(user=self.request.user, result=prediction_result)
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def user_profile(request):
