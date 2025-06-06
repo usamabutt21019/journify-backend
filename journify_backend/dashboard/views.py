@@ -16,7 +16,7 @@ LABELS = [
     "relief", "remorse", "sadness", "surprise", "neutral"
 ]
 
-model = load_model("mental_health_model/mental_health_model.pt")
+model ,LABELS = load_model("mental_health_model/mental_health_model.pt")
 
 class DiaryEntryViewSet(viewsets.ModelViewSet):
     serializer_class = DiaryEntrySerializer
@@ -30,8 +30,15 @@ class DiaryEntryViewSet(viewsets.ModelViewSet):
         content = serializer.validated_data.get('content', '')
         text = f"{title} {content}".strip()
 
-        prediction_result = predict(text, model, tokenizer, LABELS)
-        serializer.save(user=self.request.user, result=prediction_result)
+        # Get full prediction scores
+        full_result = predict(text, model, tokenizer, LABELS)
+
+        # Sort and keep top 5 emotions with rounded scores
+        top_5_result = dict(sorted(full_result.items(), key=lambda item: item[1], reverse=True)[:5])
+        rounded_result = {label: round(score, 2) for label, score in top_5_result.items()}
+
+        # Save entry with simplified result
+        serializer.save(user=self.request.user, result=rounded_result)
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
