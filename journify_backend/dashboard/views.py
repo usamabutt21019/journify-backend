@@ -33,12 +33,20 @@ class DiaryEntryViewSet(viewsets.ModelViewSet):
         # Get full prediction scores
         full_result = predict(text, model, tokenizer, LABELS)
 
-        # Sort and keep top 5 emotions with rounded scores
+        # Sort and keep top 5 emotions
         top_5_result = dict(sorted(full_result.items(), key=lambda item: item[1], reverse=True)[:5])
-        rounded_result = {label: round(score, 2) for label, score in top_5_result.items()}
 
-        # Save entry with simplified result
-        serializer.save(user=self.request.user, result=rounded_result)
+        # Calculate the total score of top 5 for normalization
+        total_score = sum(top_5_result.values())
+
+        # Convert to percentage and round
+        percentage_result = {
+            label: round((score / total_score) * 100, 2) for label, score in top_5_result.items()
+        }
+
+        # Save entry with percentage-based result
+        serializer.save(user=self.request.user, result=percentage_result)
+
 
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
