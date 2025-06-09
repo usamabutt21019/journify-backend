@@ -58,3 +58,18 @@ def user_profile(request):
         'date_joined': user.date_joined,
         'account_type': user.account_type
     })
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def latest_result(request):
+    latest_entry = (
+        DiaryEntry.objects.filter(user=request.user)
+        .order_by('-date')
+        .first()
+    )
+    if latest_entry is not None:
+        return Response(
+            latest_entry.result
+        )
+    else:
+        return Response({'detail': 'No entries found.'}, status=404)
