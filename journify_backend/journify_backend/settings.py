@@ -28,6 +28,14 @@ DEBUG = True
 ALLOWED_HOSTS = []
 
 
+# API key handling
+from dotenv import load_dotenv
+import os
+load_dotenv()
+# retrieve the key
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+
+
 # Application definition
 
 INSTALLED_APPS = [
