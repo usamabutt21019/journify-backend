@@ -1,0 +1,80 @@
+<!-- dashboard/templates/report_template.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Journify Report</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 40px;
+        }
+        .title {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 30px;
+            clear: both;
+        }
+        .label {
+            font-weight: bold;
+        }
+        .footer-note {
+            font-size: 10px;
+            color: gray;
+            margin-top: 40px;
+        }
+        .pie-chart {
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        /* Removed .logo style */
+    </style>
+</head>
+<body>
+    <!-- Removed logo image -->
+
+    <div class="title">JOURNIFY – Mental Health Insight Report</div>
+
+    <div class="section">
+        <span class="label">Username:</span> {{ username }} |
+        <span class="label">Email:</span> {{ email }} <br>
+        <span class="label">Date Joined:</span> {{ date_joined }} |
+        <span class="label">Entries Analyzed:</span> {{ entry_count }}
+    </div>
+
+    <div class="section">
+        <span class="label">Most Frequent Emotions:</span>
+        <ul>
+            {% for emotion, percent in top_emotions.items %}
+                <li>{{ emotion|capfirst }}: {{ percent }}%</li>
+            {% endfor %}
+        </ul>
+        <div class="pie-chart">
+            <img src="data:image/png;base64,{{ chart_base64 }}" alt="Emotion Pie Chart" width="280" height="280">
+        </div>
+    </div>
+
+    <div class="section">
+        <span class="label">Recent Recommendation:</span>
+        <p>{{ recommendation }}</p>
+    </div>
+
+    <div class="section">
+        <span class="label">Assessment:</span>
+        <p>{{ assessment }}</p>
+    </div>
+
+    <div class="footer-note">
+        “Warning. This report is validated for research purposes only. It is not a substitute for professional mental health assessment or treatment. If in doubt about your mental health, please seek advice from a licensed mental health professional.”
+    </div>
+
+    <div class="section" style="text-align: right; font-size: 12px;">
+        Report Date: {{ date }}
+    </div>
+</body>
+</html>

@@ -5,7 +5,12 @@ from .serializers import DiaryEntrySerializer
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.response import Response
 from mental_health_model.model import load_model, predict, tokenizer
-from .openrouter import get_recommendation_from_llm
+from .openrouter_recommendation import get_recommendation_from_llm
+from django.http import HttpResponse
+from .reports.report_generator import generate_report
+from .openrouter_assessment import get_assessment_from_llm
+from registration.models import User
+
 
 LABELS = [
     "admiration", "amusement", "anger", "annoyance", "approval", "caring",
@@ -111,3 +116,45 @@ def latest_recommendation(request):
         return Response({"recommendation": latest_entry.recommendation})
     else:
         return Response({'detail': 'No recommendation found.'}, status=404)
+    
+    
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from django.http import HttpResponse
+from registration.models import User
+
+@api_view(['GET'])
+@permission_classes([IsAuthenticated])
+def download_report(request):
+    try:
+        user = request.user
+        
+        if user.account_type == "free":
+            return Response(
+                {'success': False, 'error': 'Premium account required to download reports'},
+                status=403
+            )
+        
+        recommendation_entry = DiaryEntry.objects.filter(user=user).exclude(recommendation=None).order_by('-date').first()
+        
+        if not recommendation_entry:
+            return Response(
+                {'success': False, 'error': 'No recommendations available to generate report'},
+                status=404
+            )
+        
+        # Generate PDF
+        recommendation = recommendation_entry.recommendation
+        assessment = get_assessment_from_llm(user)
+        pdf = generate_report(user, recommendation, assessment)
+
+        response = HttpResponse(pdf, content_type='application/pdf')
+        response['Content-Disposition'] = 'inline; filename="mental_health_report.pdf"'
+        return response
+        
+    except Exception as e:
+        return Response(
+            {'success': False, 'error': f'Failed to generate report: {str(e)}'},
+            status=500
+        )            
