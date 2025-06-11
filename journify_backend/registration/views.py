@@ -53,8 +53,8 @@ User = get_user_model()
 token_generator = PasswordResetTokenGenerator()
 
 class ForgotPasswordView(APIView):
+    permission_classes = [AllowAny]
     def post(self, request):
-        permission_classes = [AllowAny]
         email = request.data.get('email')
         
         try:

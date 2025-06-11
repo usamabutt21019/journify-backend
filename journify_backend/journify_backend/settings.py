@@ -112,21 +112,6 @@ SIMPLE_JWT = {
 }
 
 
-
-# For development (prints email to console)
-# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
-
-# For production (use SMTP)
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'zijaz1055@gmail.com'  # Your Gmail address
-EMAIL_HOST_PASSWORD = 'sglybuitcjckfscz'  # NOT your regular Gmail password!
-
-
-
-
 AUTH_USER_MODEL = 'registration.User'
 
 
@@ -234,3 +219,16 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# For development (prints email to console)
+# EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
+
+# For production (use SMTP)
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_HOST_USER = 'zijaz1055@gmail.com'  # Your Gmail address
+EMAIL_HOST_PASSWORD = 'pywudkeckvipazbj'  # NOT your regular Gmail password!
+DEFAULT_FROM_EMAIL = 'zijaz1055@gmail.com'
+EMAIL_USE_TLS = True                         
+EMAIL_USE_SSL = False
