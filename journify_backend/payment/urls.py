@@ -1,8 +1,9 @@
 # payment/urls.py
+
 from django.urls import path
-from . import views
+from .views import CreateCheckoutSessionView, ConfirmPaymentView
 
 urlpatterns = [
-    path('create-checkout-session/', views.create_checkout_session, name='create-checkout-session'),
-    path('confirm-payment/', views.confirm_payment, name='confirm-payment'),
+    path('create-checkout-session/', CreateCheckoutSessionView.as_view(), name='create-checkout-session'),
+    path('confirm-payment/', ConfirmPaymentView.as_view(), name='confirm-payment'),
 ]
