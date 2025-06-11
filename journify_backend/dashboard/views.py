@@ -82,11 +82,13 @@ class DiaryEntryViewSet(viewsets.ModelViewSet):
 @permission_classes([IsAuthenticated])
 def user_profile(request):
     user = request.user
+    total_entries = DiaryEntry.objects.filter(user=user).count()
     return Response({
         'username': user.username,
         'email': user.email,
         'date_joined': user.date_joined,
-        'account_type': user.account_type
+        'account_type': user.account_type,
+        'total_entries': total_entries
     })
 
 

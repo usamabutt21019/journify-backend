@@ -1,9 +1,13 @@
 # recommendation system function
 import os
 import requests
+import random
 
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 API_KEY = os.getenv("OPENROUTER_API_KEY")
+MODEL_CHOICES = [
+    "deepseek/deepseek-r1:free"
+] # model switcher
 
 def get_recommendation_from_llm(current_emotions, avg_emotions=None):
     prompt = f"""
@@ -28,27 +32,23 @@ def get_recommendation_from_llm(current_emotions, avg_emotions=None):
     """
 
     if avg_emotions:
-        prompt += f"Historical average emotional intensities: {avg_emotions}\n"
+        prompt += f"\nHistorical average emotional intensities: {avg_emotions}\n"
 
-        if avg_emotions:
-            prompt += f"Historical average emotions: {avg_emotions}\n"
+    payload = {
+        "model": random.choice(MODEL_CHOICES),  # Random model selector
+        "messages": [
+            {"role": "system", "content": "You are a helpful assistant focused on mental wellness."},
+            {"role": "user", "content": prompt}
+        ],
+        "temperature": 0.7
+    }
 
-        prompt += "Provide advice, suggest self-care practices, and include 2 relevant resources (videos, articles, music etc). Keep it friendly."
+    headers = {
+        "Authorization": f"Bearer {API_KEY}",
+        "HTTP-Referer": "http://localhost",
+        "X-Title": "Journify Mental Health Recommender"
+    }
 
-        payload = {
-            "model": "mistralai/mistral-7b-instruct:free",  # can customize later
-            "messages": [
-                {"role": "system", "content": "You are a helpful assistant focused on mental wellness."},
-                {"role": "user", "content": prompt}
-            ]
-        }
-
-        headers = {
-            "Authorization": f"Bearer {API_KEY}",
-            "HTTP-Referer": "http://localhost",  # Optional, update with your domain if hosted
-            "X-Title": "Journify Mental Health Recommender"
-        }
-
-        response = requests.post(API_URL, json=payload, headers=headers)
-        response.raise_for_status()
-        return response.json()["choices"][0]["message"]["content"]
+    response = requests.post(API_URL, json=payload, headers=headers)
+    response.raise_for_status()
+    return response.json()["choices"][0]["message"]["content"]
