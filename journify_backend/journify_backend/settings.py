@@ -44,6 +44,7 @@ STRIPE_PUBLISHABLE_KEY = os.getenv("STRIPE_PUBLISHABLE_KEY")
 # Application definition
 
 INSTALLED_APPS = [
+    'jazzmin',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -72,6 +73,35 @@ REST_FRAMEWORK = {
         'rest_framework.permissions.IsAuthenticated',
     ),
 }
+
+
+JAZZMIN_SETTINGS = {
+    "site_title": "Journify Admin",
+    "site_header": "Journify Dashboard",
+    "site_brand": "Journify",
+    "welcome_sign": "Welcome to Journify Admin Panel",
+    "copyright": "Journify",
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "order_with_respect_to": ["auth", "dashboard", "mental_health_model", "payment"],
+    "icons": {
+        "registration.User": "fas fa-user",
+        "dashboard.DiaryEntry": "fas fa-book-medical",
+        "payment.CreateCheckoutSessionView": "fas fa-credit-card",
+    },
+    "custom_links": {
+        "dashboard": [  # You can also use "registration" or any other app name here
+            {
+                "name": "Stripe Dashboard",
+                "url": "https://dashboard.stripe.com/test/payments",
+                "icon": "fas fa-credit-card",
+                "new_window": True,
+            }
+        ]
+    }
+}
+
+
 
 
 # JWT settings (optional, customize as needed)

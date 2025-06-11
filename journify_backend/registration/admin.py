@@ -12,7 +12,7 @@
 
 
 
-
+from django.contrib.auth.models import Group
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from .models import User
@@ -36,3 +36,17 @@ class CustomUserAdmin(BaseUserAdmin):
 
 # Unregister the original and register the custom one
 admin.site.register(User, CustomUserAdmin)
+
+
+
+
+
+# Unregister Group model
+admin.site.unregister(Group)
+
+# Optional: Hide ResetPasswordToken if django_rest_passwordreset is installed
+try:
+    from django_rest_passwordreset.models import ResetPasswordToken
+    admin.site.unregister(ResetPasswordToken)
+except:
+    pass  # In case the app or model doesn't exist or is already unregistered
