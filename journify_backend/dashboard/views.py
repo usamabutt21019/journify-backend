@@ -131,32 +131,34 @@ from registration.models import User
 def download_report(request):
     try:
         user = request.user
-        
+
+        # If user is free tier, return 403 with success: false
         if user.account_type == "free":
             return Response(
                 {'success': False, 'error': 'Premium account required to download reports'},
                 status=403
             )
-        
-        recommendation_entry = DiaryEntry.objects.filter(user=user).exclude(recommendation=None).order_by('-date').first()
-        
-        if not recommendation_entry:
+
+        # If user has less than 5 entries, return success: true but no PDF
+        total_entries = DiaryEntry.objects.filter(user=user).count()
+        if total_entries < 5:
             return Response(
-                {'success': False, 'error': 'No recommendations available to generate report'},
-                status=404
+                {'success': True, 'not_enough_entries': True},
+                status=200
             )
-        
+
         # Generate PDF
-        recommendation = recommendation_entry.recommendation
+        recommendation_entry = DiaryEntry.objects.filter(user=user).exclude(recommendation=None).order_by('-date').first()
+        recommendation = recommendation_entry.recommendation if recommendation_entry else None
         assessment = get_assessment_from_llm(user)
         pdf = generate_report(user, recommendation, assessment)
 
         response = HttpResponse(pdf, content_type='application/pdf')
         response['Content-Disposition'] = 'inline; filename="mental_health_report.pdf"'
         return response
-        
+
     except Exception as e:
         return Response(
             {'success': False, 'error': f'Failed to generate report: {str(e)}'},
             status=500
-        )            
+        )
