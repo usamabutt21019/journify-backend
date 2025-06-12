@@ -3,7 +3,7 @@ from django.db import models
 # Create your models here.
 
 
-from django.contrib.auth.models import AbstractUser,User
+from django.contrib.auth.models import AbstractUser
 
 class User(AbstractUser):
     ACCOUNT_TYPE_CHOICES = (

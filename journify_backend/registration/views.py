@@ -1,13 +1,39 @@
 #signup view
-from rest_framework import generics
+from rest_framework import generics,status,serializers
 from .serializers import UserSerializer
 from .models import User
+from django.db import IntegrityError
 from rest_framework.permissions import AllowAny
+from rest_framework.response import Response
+from rest_framework.exceptions import ValidationError
 
 class RegisterView(generics.CreateAPIView):
     queryset = User.objects.all()
     serializer_class = UserSerializer
     permission_classes = [AllowAny]
+
+    def perform_create(self, serializer):
+        try:
+            serializer.save()
+        except IntegrityError as e:
+            error_msg = str(e).lower()
+            if 'username' in error_msg:
+                raise serializers.ValidationError({'username': 'This username is already taken.'})
+            elif 'email' in error_msg:
+                raise serializers.ValidationError({'email': 'This email is already registered.'})
+            else:
+                raise serializers.ValidationError({'error': 'A database error occurred'})
+
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        if not serializer.is_valid():
+            return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+        self.perform_create(serializer)
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
     
     
 # Login view
