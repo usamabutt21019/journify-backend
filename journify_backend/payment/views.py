@@ -19,6 +19,7 @@ class CreateCheckoutSessionView(APIView):
         YOUR_DOMAIN = "http://localhost:5173"
 
         try:
+            print("Using priceId:", data.get('priceId'))  # Debug log
             checkout_session = stripe.checkout.Session.create(
                 payment_method_types=['card'],
                 line_items=[{
@@ -33,7 +34,11 @@ class CreateCheckoutSessionView(APIView):
             )
             return Response({'id': checkout_session.id})
         except Exception as e:
+            import traceback
+            print("Stripe error:", e)
+            traceback.print_exc()
             return Response({'error': str(e)}, status=400)
+
 
 
 class ConfirmPaymentView(APIView):
