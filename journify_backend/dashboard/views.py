@@ -141,7 +141,7 @@ def download_report(request):
 
         # If user has less than 5 entries, return success: true but no PDF
         total_entries = DiaryEntry.objects.filter(user=user).count()
-        if total_entries < 5:
+        if total_entries < 1:
             return Response(
                 {'success': True, 'not_enough_entries': True},
                 status=200
