@@ -19,7 +19,14 @@ class CreateCheckoutSessionView(APIView):
         YOUR_DOMAIN = "http://localhost:5173"
 
         try:
-            print("Using priceId:", data.get('priceId'))  # Debug log
+            print("Using priceId:", data.get('priceId'))
+
+            # 🔧 FIX: Create a new customer for this session
+            customer = stripe.Customer.create(
+                email=user.email,
+                name=user.username
+            )
+
             checkout_session = stripe.checkout.Session.create(
                 payment_method_types=['card'],
                 line_items=[{
@@ -27,7 +34,7 @@ class CreateCheckoutSessionView(APIView):
                     'quantity': 1,
                 }],
                 mode='payment',
-                customer_email=user.email,
+                customer=customer.id,  # 👈 important line
                 success_url=f'{YOUR_DOMAIN}/PaymentSuccess?session_id={{CHECKOUT_SESSION_ID}}',
                 cancel_url=f'{YOUR_DOMAIN}/PaymentCancel',
                 metadata={'user_id': user.id}
@@ -38,6 +45,7 @@ class CreateCheckoutSessionView(APIView):
             print("Stripe error:", e)
             traceback.print_exc()
             return Response({'error': str(e)}, status=400)
+
 
 
 
